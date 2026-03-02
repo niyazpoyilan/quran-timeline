@@ -5,192 +5,1255 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Islamic Revelation Timeline</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Amiri&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap"
         rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.6.2/fuse.min.js"></script> <!-- Fuzzy Search -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.6.2/fuse.min.js"></script>
     <style>
-        /* General Styling */
+        /* ========== CSS Variables ========== */
+        :root {
+            --primary: #1a7a3a;
+            --primary-light: #e8f5e9;
+            --primary-dark: #0d5a26;
+            --gold: #c9a84c;
+            --gold-light: #f5ecd4;
+            --bg: #f5f5f0;
+            --bg-card: #ffffff;
+            --text: #2c2c2c;
+            --text-secondary: #666;
+            --text-muted: #999;
+            --border: #e0e0e0;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --transition: 0.25s ease;
+        }
+
+        /* ========== Reset & Base ========== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: 'Inter', sans-serif;
             margin: 0;
             padding: 0;
-            background-color: #f8f9fa;
-            color: #333;
-            text-align: center;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
         }
 
-        h1 {
-            padding: 20px;
-            background: #4CAF50;
+        /* ========== Header ========== */
+        .header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
             color: white;
-            margin: 0;
-            font-size: 2rem;
-            text-transform: uppercase;
-        }
-
-        /* Filters Section */
-        .filters {
-            margin: 20px auto;
+            padding: 28px 20px 24px;
             text-align: center;
+            position: relative;
+            overflow: hidden;
         }
 
-        .filters select,
-        .filters input {
-            padding: 8px;
-            margin: 5px;
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 20px,
+                rgba(255,255,255,0.02) 20px,
+                rgba(255,255,255,0.02) 40px
+            );
+        }
+
+        .header h1 {
+            margin: 0 0 4px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            position: relative;
+        }
+
+        .header p {
+            margin: 0;
+            font-size: 0.9rem;
+            opacity: 0.85;
+            font-weight: 300;
+            position: relative;
+        }
+
+        /* ========== Filter Bar ========== */
+        .filter-bar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .filter-bar-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .filter-select {
+            padding: 8px 32px 8px 12px;
+            font-size: 0.88rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            transition: border-color var(--transition);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 122, 58, 0.12);
+        }
+
+        .search-wrapper {
+            position: relative;
+            flex: 1;
+            min-width: 180px;
+            max-width: 280px;
+        }
+
+        .search-wrapper::before {
+            content: '';
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+            background-size: contain;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 8px 12px 8px 36px;
+            font-size: 0.88rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            transition: border-color var(--transition);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 122, 58, 0.12);
+        }
+
+        .search-results {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-md);
+            max-height: 240px;
+            overflow-y: auto;
+            display: none;
+            z-index: 200;
+        }
+
+        .search-results.active {
+            display: block;
+        }
+
+        .search-result-item {
+            padding: 10px 14px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            border-bottom: 1px solid var(--border);
+            transition: background var(--transition);
+        }
+
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-result-item:hover,
+        .search-result-item:focus {
+            background: var(--primary-light);
+        }
+
+        .search-result-item .surah-name {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .search-result-item .surah-arabic {
+            font-family: 'Amiri', serif;
+            color: var(--text-secondary);
+            margin-left: 8px;
+        }
+
+        /* Toggle switch for hadith filter */
+        .toggle-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .toggle-wrapper span {
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 40px;
+            height: 22px;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            inset: 0;
+            background: var(--border);
+            border-radius: 22px;
+            transition: background var(--transition);
+            cursor: pointer;
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            left: 3px;
+            top: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: transform var(--transition);
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background: var(--primary);
+        }
+
+        .toggle-switch input:checked + .toggle-slider::before {
+            transform: translateX(18px);
+        }
+
+        .toggle-switch input:focus-visible + .toggle-slider {
+            box-shadow: 0 0 0 3px rgba(26, 122, 58, 0.25);
+        }
+
+        .btn-clear {
+            padding: 8px 16px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition);
+            font-family: 'Inter', sans-serif;
+            white-space: nowrap;
+        }
+
+        .btn-clear:hover {
+            background: #f0f0f0;
+            color: var(--text);
+        }
+
+        .active-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+            max-width: 1100px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .filter-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .filter-chip:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .filter-chip .remove {
             font-size: 1rem;
-            border-radius: 5px;
-            border: 1px solid #ccc;
+            line-height: 1;
         }
 
-        /* Timeline */
+        /* ========== Stats Bar ========== */
+        .stats-bar {
+            max-width: 1100px;
+            margin: 16px auto 0;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .stats-bar .count {
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        /* ========== Timeline ========== */
+        .timeline-section {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
         .timeline-wrapper {
+            position: relative;
+            margin: 16px 0;
+        }
+
+        .scroll-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            position: relative;
-            padding: 20px;
-            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition);
+            font-size: 1.1rem;
         }
+
+        .scroll-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .scroll-btn.left { left: -4px; }
+        .scroll-btn.right { right: -4px; }
 
         .timeline-container {
             display: flex;
             overflow-x: auto;
             scroll-behavior: smooth;
-            white-space: nowrap;
-            border-top: 3px solid #4CAF50;
-            padding: 20px 0;
-            width: 80%;
+            padding: 24px 12px 20px;
+            gap: 4px;
+            scrollbar-width: none;
+        }
+
+        .timeline-container::-webkit-scrollbar {
+            display: none;
         }
 
         .timeline-marker {
-            position: relative;
-            display: inline-block;
-            text-align: center;
-            margin: 0 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 72px;
+            padding: 8px 6px 10px;
             cursor: pointer;
-            transition: transform 0.3s ease-in-out;
+            border-radius: var(--radius-sm);
+            transition: all var(--transition);
+            position: relative;
+            text-align: center;
         }
 
         .timeline-marker:hover {
-            transform: scale(1.2);
+            background: var(--primary-light);
+        }
+
+        .timeline-marker.active {
+            background: var(--primary-light);
+        }
+
+        .timeline-marker.active .marker-dot {
+            background: var(--primary);
+            transform: scale(1.3);
+            box-shadow: 0 0 0 4px rgba(26, 122, 58, 0.2);
+        }
+
+        .timeline-marker.active .marker-label {
+            color: var(--primary);
+            font-weight: 600;
         }
 
         .marker-dot {
-            width: 15px;
-            height: 15px;
-            background-color: #4CAF50;
+            width: 12px;
+            height: 12px;
+            background-color: var(--gold);
             border-radius: 50%;
-            display: inline-block;
+            transition: all var(--transition);
+            flex-shrink: 0;
         }
 
-        .timeline-marker span {
-            display: block;
-            font-size: 14px;
-            margin-top: 5px;
-            color: #333;
+        .marker-dot.has-hadith {
+            background-color: var(--primary);
         }
 
-        /* Event Details */
-        .event-details {
+        .marker-label {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            margin-top: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 68px;
+            line-height: 1.3;
+        }
+
+        .marker-year {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Timeline track line */
+        .timeline-track {
+            position: relative;
+        }
+
+        .timeline-track::before {
+            content: '';
+            position: absolute;
+            top: 32px;
+            left: 20px;
+            right: 20px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--gold), var(--primary));
+            border-radius: 1px;
+            z-index: 0;
+        }
+
+        /* ========== Loading State ========== */
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* ========== Empty State ========== */
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state .icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 0.95rem;
+            margin: 4px 0;
+        }
+
+        /* ========== Content Area ========== */
+        .content-area {
             max-width: 800px;
-            margin: 20px auto;
-            padding: 20px;
-            background: #fff;
-            border-radius: 8px;
-            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
-            text-align: left;
-            opacity: 0;
-            transform: translateY(20px);
-            transition: opacity 0.5s ease, transform 0.5s ease;
+            margin: 0 auto;
+            padding: 0 20px 40px;
         }
 
-        .event-details.show {
+        /* Prompt card (initial state) */
+        .prompt-card {
+            text-align: center;
+            padding: 48px 24px;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+        }
+
+        .prompt-card .icon {
+            font-size: 2.4rem;
+            margin-bottom: 12px;
+            opacity: 0.6;
+        }
+
+        .prompt-card h2 {
+            margin: 0 0 8px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .prompt-card p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* ========== Event Details Card ========== */
+        .event-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .event-card.show {
             opacity: 1;
             transform: translateY(0);
         }
 
-        .event-details h2 {
-            font-size: 1.8rem;
-            color: #4CAF50;
+        .event-card-header {
+            padding: 20px 24px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
         }
 
-        .event-details p {
-            margin: 5px 0;
-            color: #555;
+        .event-card-header h2 {
+            margin: 0;
+            font-size: 1.3rem;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .event-card-header .surah-arabic {
+            font-family: 'Amiri', serif;
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        .event-card-header .meta {
+            font-size: 0.82rem;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+
+        .event-card-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.15);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: all var(--transition);
+        }
+
+        .btn-icon:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .btn-icon.bookmarked {
+            background: var(--gold);
+            border-color: var(--gold);
+        }
+
+        .event-card-body {
+            padding: 24px;
+        }
+
+        .verse-text {
+            margin-bottom: 20px;
         }
 
         .arabic-text {
             font-family: 'Amiri', serif;
-            font-size: 1.4em;
+            font-size: 1.5em;
             direction: rtl;
             text-align: right;
-            color: #000;
-            margin-bottom: 10px;
+            color: var(--text);
+            line-height: 2;
+            margin-bottom: 12px;
+            padding: 16px 20px;
+            background: linear-gradient(135deg, #faf8f2, #f5f0e6);
+            border-radius: var(--radius-md);
+            border-right: 4px solid var(--gold);
         }
 
-        .hadith {
-            background: #f1f1f1;
-            padding: 10px;
-            border-left: 4px solid #4CAF50;
-            margin: 10px 0;
-            border-radius: 5px;
+        .english-text {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .context-section {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .context-badge {
+            flex: 1;
+            padding: 12px 16px;
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            border-left: 3px solid var(--gold);
+        }
+
+        .context-badge .label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .context-badge .value {
+            font-size: 0.88rem;
+            color: var(--text);
+        }
+
+        .hadith-section h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text);
+            margin: 0 0 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hadith-count {
+            font-size: 0.72rem;
+            font-weight: 600;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .hadith-card {
+            background: var(--bg);
+            padding: 16px;
+            border-left: 3px solid var(--primary);
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            margin-bottom: 12px;
+        }
+
+        .hadith-card .hadith-source {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .hadith-card .hadith-narrator {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .hadith-card .hadith-text {
+            font-size: 0.92rem;
+            color: var(--text);
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .hadith-card .hadith-citation a {
+            font-size: 0.8rem;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .hadith-card .hadith-citation a:hover {
+            text-decoration: underline;
+        }
+
+        .no-hadith {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+        }
+
+        .event-card-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            font-size: 0.84rem;
+            font-weight: 500;
+            border-radius: var(--radius-sm);
+            border: none;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg);
+        }
+
+        /* ========== Full Surah View ========== */
+        .surah-view {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .surah-view-header {
+            padding: 20px 24px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .surah-view-header .back-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.15);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all var(--transition);
+            flex-shrink: 0;
+        }
+
+        .surah-view-header .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .surah-view-header h2 {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+
+        .surah-view-body {
+            padding: 24px;
+        }
+
+        .surah-verse {
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .surah-verse:last-child {
+            border-bottom: none;
+        }
+
+        .surah-verse .ayah-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 0.78rem;
+            font-weight: 700;
+            border-radius: 50%;
+            margin-bottom: 8px;
+        }
+
+        /* ========== Bookmarks Section ========== */
+        .bookmarks-section {
+            max-width: 800px;
+            margin: 0 auto 40px;
+            padding: 0 20px;
+        }
+
+        .bookmarks-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .bookmarks-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bookmark-count {
+            font-size: 0.72rem;
+            font-weight: 600;
+            background: var(--gold-light);
+            color: var(--gold);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .bookmarks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 10px;
+        }
+
+        .bookmark-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .bookmark-card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .bookmark-card .bookmark-info {
+            overflow: hidden;
+        }
+
+        .bookmark-card .bookmark-surah {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .bookmark-card .bookmark-ayah {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .bookmark-card .remove-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all var(--transition);
+            flex-shrink: 0;
+        }
+
+        .bookmark-card .remove-btn:hover {
+            background: #fee;
+            color: #d33;
+        }
+
+        .bookmarks-empty {
+            text-align: center;
+            padding: 24px;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            background: var(--bg-card);
+            border: 1px dashed var(--border);
+            border-radius: var(--radius-sm);
+        }
+
+        /* ========== Keyboard Nav Hint ========== */
+        .keyboard-hint {
+            text-align: center;
+            padding: 8px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .keyboard-hint kbd {
+            display: inline-block;
+            padding: 2px 6px;
+            font-size: 0.72rem;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            box-shadow: 0 1px 0 var(--border);
+            margin: 0 2px;
+        }
+
+        /* ========== Scroll to Top ========== */
+        .scroll-top-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            font-size: 1.2rem;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition);
+            z-index: 50;
+        }
+
+        .scroll-top-btn.visible {
+            display: flex;
+        }
+
+        .scroll-top-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* ========== Responsive ========== */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.4rem;
+            }
+
+            .filter-bar-inner {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-group {
+                width: 100%;
+            }
+
+            .filter-group label {
+                min-width: 50px;
+            }
+
+            .filter-select {
+                flex: 1;
+            }
+
+            .search-wrapper {
+                max-width: none;
+            }
+
+            .toggle-wrapper {
+                justify-content: space-between;
+            }
+
+            .context-section {
+                flex-direction: column;
+            }
+
+            .event-card-header {
+                flex-direction: column;
+            }
+
+            .event-card-actions {
+                align-self: flex-end;
+            }
+
+            .timeline-marker {
+                min-width: 60px;
+            }
+
+            .scroll-btn {
+                display: none;
+            }
+
+            .bookmarks-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .keyboard-hint {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 20px 16px;
+            }
+
+            .header h1 {
+                font-size: 1.2rem;
+            }
+
+            .event-card-body {
+                padding: 16px;
+            }
+
+            .arabic-text {
+                font-size: 1.3em;
+                padding: 12px 16px;
+            }
+        }
+
+        /* ========== Focus Visible ========== */
+        :focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        /* ========== Print ========== */
+        @media print {
+            .filter-bar, .timeline-section, .scroll-top-btn, .keyboard-hint, .bookmarks-section {
+                display: none;
+            }
+            .event-card {
+                box-shadow: none;
+                border: 1px solid #ccc;
+            }
         }
     </style>
 </head>
 
 <body>
+    <!-- Header -->
+    <header class="header">
+        <h1>Islamic Revelation Timeline</h1>
+        <p>Explore the Quran in chronological order of revelation</p>
+    </header>
 
-    <h1>Islamic Revelation Timeline</h1>
-
-    <!-- Filters Section -->
-    <div class="filters">
-        <select id="filterYear">
-            <option value="all">Show by Year</option>
-        </select>
-        <select id="filterSurah">
-            <option value="all">Show by Surah</option>
-        </select>
-        <input type="text" id="searchSurah" placeholder="Search Surah...">
-        <input type="checkbox" id="filterHadithOnly"> Show only Ayahs with Hadiths
-        <button id="viewFullSurahBtn" style="display:none;">View Full Surah</button>
-        <button id="clearFilters">Clear Filters</button>
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <div class="filter-bar-inner">
+            <div class="filter-group">
+                <label for="filterYear">Year</label>
+                <select id="filterYear" class="filter-select">
+                    <option value="all">All Years</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="filterSurah">Surah</label>
+                <select id="filterSurah" class="filter-select">
+                    <option value="all">All Surahs</option>
+                </select>
+            </div>
+            <div class="search-wrapper">
+                <input type="text" id="searchSurah" class="search-input" placeholder="Search surah or verse..."
+                    autocomplete="off" aria-label="Search surahs and verses">
+                <div class="search-results" id="searchResults" role="listbox"></div>
+            </div>
+            <label class="toggle-wrapper" for="filterHadithOnly">
+                <span>With Hadiths</span>
+                <div class="toggle-switch">
+                    <input type="checkbox" id="filterHadithOnly">
+                    <div class="toggle-slider"></div>
+                </div>
+            </label>
+            <button id="clearFilters" class="btn-clear">Clear</button>
+        </div>
+        <div class="active-filters" id="activeFilters"></div>
     </div>
 
+    <!-- Stats Bar -->
+    <div class="stats-bar" id="statsBar">
+        <span>Showing <span class="count" id="verseCount">0</span> verses</span>
+        <span class="keyboard-hint">
+            Navigate: <kbd>&larr;</kbd> <kbd>&rarr;</kbd> keys
+        </span>
+    </div>
 
     <!-- Timeline -->
-    <div class="timeline-wrapper">
-        <div class="timeline-container" id="timeline"></div>
+    <div class="timeline-section">
+        <div class="timeline-wrapper timeline-track">
+            <button class="scroll-btn left" id="scrollLeft" aria-label="Scroll timeline left">&lsaquo;</button>
+            <div class="timeline-container" id="timeline" role="listbox" aria-label="Revelation timeline">
+                <!-- Loading state shown initially -->
+                <div class="loading" id="timelineLoading">
+                    <div class="loading-spinner"></div>
+                    <p>Loading revelations...</p>
+                </div>
+            </div>
+            <button class="scroll-btn right" id="scrollRight" aria-label="Scroll timeline right">&rsaquo;</button>
+        </div>
     </div>
 
-    <!-- Event Details -->
-    <div class="event-details" id="eventDetails">
-        <h2>Select a marker to view details</h2>
-        <p>Click on a marker to see Quranic revelations.</p>
+    <!-- Content Area -->
+    <div class="content-area">
+        <div id="eventDetails">
+            <div class="prompt-card">
+                <div class="icon">&#9734;</div>
+                <h2>Select a verse to begin</h2>
+                <p>Click on a marker in the timeline above to explore Quranic revelations and related Hadiths.</p>
+            </div>
+        </div>
     </div>
-    <div id="bookmarksSection">
-        <h3>📌 Saved Bookmarks</h3>
-        <div id="savedBookmarks"></div>
-    </div>
-    
 
+    <!-- Bookmarks Section -->
+    <div class="bookmarks-section" id="bookmarksSection">
+        <div class="bookmarks-header">
+            <h3>
+                Saved Bookmarks
+                <span class="bookmark-count" id="bookmarkCount">0</span>
+            </h3>
+        </div>
+        <div id="savedBookmarks">
+            <div class="bookmarks-empty">No bookmarks yet. Click the bookmark icon on any verse to save it.</div>
+        </div>
+    </div>
+
+    <!-- Scroll to Top -->
+    <button class="scroll-top-btn" id="scrollTopBtn" aria-label="Scroll to top">&uarr;</button>
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
+            // DOM elements
             const timeline = document.getElementById("timeline");
             const eventDetails = document.getElementById("eventDetails");
             const filterYear = document.getElementById("filterYear");
             const filterSurah = document.getElementById("filterSurah");
             const searchSurah = document.getElementById("searchSurah");
+            const searchResults = document.getElementById("searchResults");
             const filterHadithOnly = document.getElementById("filterHadithOnly");
             const clearFiltersBtn = document.getElementById("clearFilters");
             const savedBookmarks = document.getElementById("savedBookmarks");
+            const activeFiltersEl = document.getElementById("activeFilters");
+            const scrollLeftBtn = document.getElementById("scrollLeft");
+            const scrollRightBtn = document.getElementById("scrollRight");
+            const scrollTopBtn = document.getElementById("scrollTopBtn");
+            const verseCountEl = document.getElementById("verseCount");
+            const bookmarkCountEl = document.getElementById("bookmarkCount");
+
+            // State
             let quranData = [];
             let hadithData = {};
             let bookmarks = JSON.parse(localStorage.getItem("bookmarks")) || [];
-            let currentView = "timeline"; // Track current view ("timeline" or "fullSurah")
+            let currentView = "timeline";
+            let activeMarkerIndex = -1;
+            let fuse = null;
 
-            // Load Hadith first, then load Quran data
+            // Load data
             fetch("hadith_connections.json")
                 .then(response => response.json())
                 .then(data => {
@@ -200,18 +1263,134 @@
                 .then(response => response.json())
                 .then(data => {
                     quranData = data;
-                    populateFilters(quranData);
-                    renderTimeline(quranData);
+                    initFuseSearch(data);
+                    populateFilters(data);
+                    renderTimeline(data);
                     displayBookmarks();
                 })
-                .catch(error => console.error("Error loading data:", error));
+                .catch(error => {
+                    console.error("Error loading data:", error);
+                    timeline.innerHTML = `
+                        <div class="empty-state">
+                            <div class="icon">&#9888;</div>
+                            <p>Failed to load data. Please refresh the page.</p>
+                        </div>`;
+                });
+
+            // Initialize Fuse.js search
+            function initFuseSearch(data) {
+                const searchableData = [];
+                const seen = new Set();
+                data.forEach(entry => {
+                    const key = entry.surah_english;
+                    if (!seen.has(key)) {
+                        seen.add(key);
+                        searchableData.push({
+                            surah_english: entry.surah_english,
+                            surah: entry.surah
+                        });
+                    }
+                    searchableData.push({
+                        surah_english: entry.surah_english,
+                        surah: entry.surah,
+                        ayah: entry.ayah,
+                        text_english: entry.text_english,
+                        label: `${entry.surah_english} - Ayah ${entry.ayah}`
+                    });
+                });
+
+                fuse = new Fuse(searchableData, {
+                    keys: ['surah_english', 'surah', 'text_english'],
+                    threshold: 0.35,
+                    includeScore: true,
+                    minMatchCharLength: 2
+                });
+            }
+
+            // Search functionality
+            let searchDebounce;
+            searchSurah.addEventListener("input", function () {
+                clearTimeout(searchDebounce);
+                const query = this.value.trim();
+
+                if (query.length < 2) {
+                    searchResults.classList.remove("active");
+                    return;
+                }
+
+                searchDebounce = setTimeout(() => {
+                    const results = fuse.search(query).slice(0, 8);
+
+                    if (results.length === 0) {
+                        searchResults.innerHTML = '<div class="search-result-item"><em>No results found</em></div>';
+                    } else {
+                        // Deduplicate by surah name for cleaner results
+                        const shown = new Set();
+                        searchResults.innerHTML = results.map(r => {
+                            const item = r.item;
+                            const label = item.ayah
+                                ? `${item.surah_english} - Ayah ${item.ayah}`
+                                : item.surah_english;
+                            const key = label;
+                            if (shown.has(key)) return '';
+                            shown.add(key);
+                            return `<div class="search-result-item" role="option" tabindex="0"
+                                data-surah="${item.surah_english}" data-ayah="${item.ayah || ''}">
+                                <span class="surah-name">${label}</span>
+                                <span class="surah-arabic">${item.surah}</span>
+                            </div>`;
+                        }).join('');
+                    }
+                    searchResults.classList.add("active");
+                }, 150);
+            });
+
+            // Handle search result click
+            searchResults.addEventListener("click", function (e) {
+                const item = e.target.closest(".search-result-item");
+                if (!item || !item.dataset.surah) return;
+
+                const surah = item.dataset.surah;
+                const ayah = item.dataset.ayah;
+
+                filterSurah.value = surah;
+                searchSurah.value = '';
+                searchResults.classList.remove("active");
+
+                const filtered = getFilteredData();
+                renderTimeline(filtered);
+
+                if (ayah) {
+                    const entry = quranData.find(e => e.surah_english === surah && e.ayah === parseInt(ayah));
+                    if (entry) {
+                        setTimeout(() => showEventDetails(entry), 200);
+                    }
+                }
+            });
+
+            // Close search on click outside
+            document.addEventListener("click", function (e) {
+                if (!e.target.closest(".search-wrapper")) {
+                    searchResults.classList.remove("active");
+                }
+            });
+
+            // Handle Enter on search results
+            searchResults.addEventListener("keydown", function (e) {
+                if (e.key === "Enter") {
+                    const focused = document.activeElement;
+                    if (focused.classList.contains("search-result-item")) {
+                        focused.click();
+                    }
+                }
+            });
 
             function populateFilters(data) {
                 const years = [...new Set(data.map(entry => entry.revelation_year))];
                 const surahs = [...new Set(data.map(entry => entry.surah_english))];
 
-                filterYear.innerHTML = '<option value="all">Show by Year</option>';
-                filterSurah.innerHTML = '<option value="all">Show by Surah</option>';
+                filterYear.innerHTML = '<option value="all">All Years</option>';
+                filterSurah.innerHTML = '<option value="all">All Surahs</option>';
 
                 years.forEach(year => {
                     filterYear.innerHTML += `<option value="${year}">${year}</option>`;
@@ -240,104 +1419,265 @@
                 return filteredData;
             }
 
-            function renderTimeline(filteredData) {
-                timeline.innerHTML = "";
-                currentView = "timeline"; // Reset view to timeline
+            function updateActiveFilters() {
+                const chips = [];
 
-                filteredData.forEach(entry => {
+                if (filterYear.value !== "all") {
+                    chips.push(`<span class="filter-chip" data-filter="year">${filterYear.value} <span class="remove">&times;</span></span>`);
+                }
+                if (filterSurah.value !== "all") {
+                    chips.push(`<span class="filter-chip" data-filter="surah">${filterSurah.value} <span class="remove">&times;</span></span>`);
+                }
+                if (filterHadithOnly.checked) {
+                    chips.push(`<span class="filter-chip" data-filter="hadith">With Hadiths <span class="remove">&times;</span></span>`);
+                }
+
+                activeFiltersEl.innerHTML = chips.join('');
+            }
+
+            // Remove filter chips on click
+            activeFiltersEl.addEventListener("click", function (e) {
+                const chip = e.target.closest(".filter-chip");
+                if (!chip) return;
+
+                const filter = chip.dataset.filter;
+                if (filter === "year") filterYear.value = "all";
+                if (filter === "surah") filterSurah.value = "all";
+                if (filter === "hadith") filterHadithOnly.checked = false;
+
+                applyFilters();
+            });
+
+            function renderTimeline(filteredData) {
+                currentView = "timeline";
+                activeMarkerIndex = -1;
+
+                verseCountEl.textContent = filteredData.length;
+
+                if (filteredData.length === 0) {
+                    timeline.innerHTML = `
+                        <div class="empty-state">
+                            <div class="icon">&#128270;</div>
+                            <p>No verses match your filters.</p>
+                            <p>Try adjusting or clearing filters.</p>
+                        </div>`;
+                    return;
+                }
+
+                timeline.innerHTML = "";
+
+                filteredData.forEach((entry, index) => {
                     const marker = document.createElement("div");
                     marker.classList.add("timeline-marker");
+                    marker.setAttribute("role", "option");
+                    marker.setAttribute("tabindex", "0");
+                    marker.setAttribute("aria-label", `${entry.surah_english} Ayah ${entry.ayah}, ${entry.revelation_year}`);
+                    marker.dataset.index = index;
+
+                    const hasHadith = entry.related_hadiths && entry.related_hadiths.length > 0;
 
                     marker.innerHTML = `
-                <div class="marker-dot" data-id="${entry.revelation_order}"></div>
-                <span>${entry.revelation_year}</span>
-            `;
+                        <div class="marker-dot${hasHadith ? ' has-hadith' : ''}"></div>
+                        <div class="marker-label" title="${entry.surah_english} ${entry.ayah}">${entry.surah_english.length > 9 ? entry.surah_english.substring(0, 8) + '...' : entry.surah_english} ${entry.ayah}</div>
+                        <div class="marker-year">${entry.revelation_year}</div>
+                    `;
 
                     marker.addEventListener("click", function () {
+                        setActiveMarker(index);
                         showEventDetails(entry);
+                    });
+
+                    marker.addEventListener("keydown", function (e) {
+                        if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setActiveMarker(index);
+                            showEventDetails(entry);
+                        }
                     });
 
                     timeline.appendChild(marker);
                 });
 
-                eventDetails.innerHTML = `<h2>Select a marker to view details</h2>`;
+                // Reset the event details to prompt
+                eventDetails.innerHTML = `
+                    <div class="prompt-card">
+                        <div class="icon">&#9734;</div>
+                        <h2>Select a verse to begin</h2>
+                        <p>Click on a marker in the timeline above to explore Quranic revelations and related Hadiths.</p>
+                    </div>`;
+            }
+
+            function setActiveMarker(index) {
+                const markers = timeline.querySelectorAll(".timeline-marker");
+                markers.forEach(m => m.classList.remove("active"));
+                if (markers[index]) {
+                    markers[index].classList.add("active");
+                    markers[index].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                    activeMarkerIndex = index;
+                }
             }
 
             function showEventDetails(entry) {
-                eventDetails.classList.remove("show");
-                setTimeout(() => {
-                    eventDetails.innerHTML = `
-                <h2>${entry.surah_english} (${entry.surah}) - Ayah ${entry.ayah} 
-                    <button class="viewSurahBtn" data-surah="${entry.surah_english}">View Full Surah</button>
-                    <button class="bookmarkBtn" data-surah="${entry.surah_english}" data-ayah="${entry.ayah}">
-                        ${isBookmarked(entry.surah_english, entry.ayah) ? "Remove Bookmark" : "Bookmark"}
-                    </button>
-                </h2>
-                <p class="arabic-text">${entry.text_arabic}</p>
-                <p>${entry.text_english}</p>
-                <h3>Related Hadiths</h3>
-                <div id="hadithSection">${renderHadiths(entry.related_hadiths)}</div>
-            `;
+                const card = document.createElement("div");
+                card.classList.add("event-card");
 
-                    eventDetails.classList.add("show");
+                const isBookmarkedNow = isBookmarked(entry.surah_english, entry.ayah);
 
-                    // Attach event listeners dynamically
-                    document.querySelector(".viewSurahBtn").addEventListener("click", function () {
-                        renderFullSurahView(this.dataset.surah);
-                    });
+                card.innerHTML = `
+                    <div class="event-card-header">
+                        <div>
+                            <h2>${entry.surah_english} <span class="surah-arabic">${entry.surah}</span></h2>
+                            <div class="meta">Ayah ${entry.ayah} &middot; Revelation #${entry.revelation_order} &middot; ${entry.revelation_year}</div>
+                        </div>
+                        <div class="event-card-actions">
+                            <button class="btn-icon bookmark-toggle ${isBookmarkedNow ? 'bookmarked' : ''}"
+                                aria-label="${isBookmarkedNow ? 'Remove bookmark' : 'Add bookmark'}"
+                                title="${isBookmarkedNow ? 'Remove bookmark' : 'Bookmark this verse'}">
+                                ${isBookmarkedNow ? '&#9733;' : '&#9734;'}
+                            </button>
+                        </div>
+                    </div>
+                    <div class="event-card-body">
+                        <div class="verse-text">
+                            <div class="arabic-text">${entry.text_arabic}</div>
+                            <div class="english-text">${entry.text_english}</div>
+                        </div>
+                        ${entry.context || entry.world_events ? `
+                        <div class="context-section">
+                            ${entry.context ? `<div class="context-badge"><div class="label">Historical Context</div><div class="value">${entry.context}</div></div>` : ''}
+                            ${entry.world_events ? `<div class="context-badge"><div class="label">World Events</div><div class="value">${entry.world_events}</div></div>` : ''}
+                        </div>` : ''}
+                        <div class="hadith-section">
+                            <h3>Related Hadiths ${entry.related_hadiths ? `<span class="hadith-count">${entry.related_hadiths.length}</span>` : ''}</h3>
+                            ${renderHadiths(entry.related_hadiths)}
+                        </div>
+                    </div>
+                    <div class="event-card-footer">
+                        <button class="btn btn-primary view-surah-btn" data-surah="${entry.surah_english}">
+                            View Full Surah
+                        </button>
+                        <button class="btn btn-secondary prev-verse-btn">
+                            &larr; Previous
+                        </button>
+                        <button class="btn btn-secondary next-verse-btn">
+                            Next &rarr;
+                        </button>
+                    </div>
+                `;
 
-                    document.querySelector(".bookmarkBtn").addEventListener("click", function () {
-                        toggleBookmark(this.dataset.surah, this.dataset.ayah);
-                    });
+                eventDetails.innerHTML = '';
+                eventDetails.appendChild(card);
 
-                }, 200);
+                // Trigger animation
+                requestAnimationFrame(() => {
+                    card.classList.add("show");
+                });
+
+                // Scroll to details on mobile
+                if (window.innerWidth <= 768) {
+                    eventDetails.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+
+                // Event listeners
+                card.querySelector(".bookmark-toggle").addEventListener("click", function () {
+                    toggleBookmark(entry.surah_english, entry.ayah);
+                    const isNow = isBookmarked(entry.surah_english, entry.ayah);
+                    this.classList.toggle("bookmarked", isNow);
+                    this.innerHTML = isNow ? '&#9733;' : '&#9734;';
+                    this.title = isNow ? 'Remove bookmark' : 'Bookmark this verse';
+                    this.setAttribute('aria-label', isNow ? 'Remove bookmark' : 'Add bookmark');
+                });
+
+                card.querySelector(".view-surah-btn").addEventListener("click", function () {
+                    renderFullSurahView(this.dataset.surah);
+                });
+
+                card.querySelector(".prev-verse-btn").addEventListener("click", function () {
+                    navigateVerse(-1);
+                });
+
+                card.querySelector(".next-verse-btn").addEventListener("click", function () {
+                    navigateVerse(1);
+                });
+            }
+
+            function navigateVerse(direction) {
+                const filteredData = getFilteredData();
+                if (filteredData.length === 0) return;
+
+                let newIndex = activeMarkerIndex + direction;
+                if (newIndex < 0) newIndex = filteredData.length - 1;
+                if (newIndex >= filteredData.length) newIndex = 0;
+
+                setActiveMarker(newIndex);
+                showEventDetails(filteredData[newIndex]);
             }
 
             function renderFullSurahView(surahName) {
-                timeline.innerHTML = "";
-                eventDetails.classList.remove("show");
-                currentView = "fullSurah"; // Track current view
-
+                currentView = "fullSurah";
                 const surahData = quranData.filter(entry => entry.surah_english === surahName);
 
                 if (surahData.length === 0) {
-                    eventDetails.innerHTML = `<h2>No verses found for this Surah.</h2>`;
-                    eventDetails.classList.add("show");
+                    eventDetails.innerHTML = `
+                        <div class="empty-state">
+                            <div class="icon">&#128270;</div>
+                            <p>No verses found for this Surah.</p>
+                        </div>`;
                     return;
                 }
 
-                let surahHTML = `<h2>${surahName} (${surahData[0].surah}) - Complete Surah</h2>`;
+                const view = document.createElement("div");
+                view.classList.add("surah-view");
 
-                surahData.forEach(entry => {
-                    surahHTML += `
-                <div class="verse">
-                    <p class="arabic-text">${entry.text_arabic}</p>
-                    <p>${entry.text_english}</p>
-                    <p><strong>Ayah ${entry.ayah}</strong></p>
-                </div>
-            `;
+                let versesHTML = surahData.map(entry => `
+                    <div class="surah-verse">
+                        <div class="ayah-number">${entry.ayah}</div>
+                        <div class="arabic-text">${entry.text_arabic}</div>
+                        <div class="english-text">${entry.text_english}</div>
+                    </div>
+                `).join('');
+
+                view.innerHTML = `
+                    <div class="surah-view-header">
+                        <button class="back-btn" aria-label="Go back to timeline">&larr;</button>
+                        <h2>${surahName} <span style="font-family:'Amiri',serif; font-weight:400; opacity:0.9;">${surahData[0].surah}</span> &middot; ${surahData.length} verses</h2>
+                    </div>
+                    <div class="surah-view-body">
+                        ${versesHTML}
+                    </div>
+                `;
+
+                eventDetails.innerHTML = '';
+                eventDetails.appendChild(view);
+
+                view.querySelector(".back-btn").addEventListener("click", function () {
+                    const filtered = getFilteredData();
+                    renderTimeline(filtered);
                 });
 
-                eventDetails.innerHTML = surahHTML;
-                eventDetails.classList.add("show");
+                eventDetails.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
 
             function renderHadiths(hadithIDs) {
-                if (!hadithIDs || hadithIDs.length === 0) return "<p><em>No related Hadiths available.</em></p>";
+                if (!hadithIDs || hadithIDs.length === 0) {
+                    return '<div class="no-hadith">No related Hadiths available for this verse.</div>';
+                }
 
                 return hadithIDs.map(id => {
                     const hadith = hadithData[id];
-                    return hadith ? `
-                <div class="hadith">
-                    <p><strong>Source:</strong> ${hadith.source} (${hadith.hadith_number})</p>
-                    <p><strong>Narrator:</strong> ${hadith.narrator}</p>
-                    <p>${hadith.text}</p>
-                    <p><strong>Citation:</strong> <a href="${hadith.citation_url}" target="_blank">${hadith.citation}</a></p>
-                </div>
-            ` : "";
+                    if (!hadith) return '';
+                    return `
+                        <div class="hadith-card">
+                            <div class="hadith-source">${hadith.source} (${hadith.hadith_number})</div>
+                            <div class="hadith-narrator">Narrated by ${hadith.narrator}</div>
+                            <div class="hadith-text">${hadith.text}</div>
+                            <div class="hadith-citation"><a href="${hadith.citation_url}" target="_blank" rel="noopener noreferrer">${hadith.citation}</a></div>
+                        </div>
+                    `;
                 }).join("");
             }
 
+            // Bookmarks
             function toggleBookmark(surah, ayah) {
                 const key = `${surah}:${ayah}`;
                 if (bookmarks.includes(key)) {
@@ -354,51 +1694,118 @@
             }
 
             function displayBookmarks() {
-                savedBookmarks.innerHTML = bookmarks.length
-                    ? bookmarks.map(key => `<p>${key.replace(":", " - Ayah ")} <button onclick="removeBookmark('${key}')">Remove</button></p>`).join("")
-                    : "<p>No bookmarks yet.</p>";
+                bookmarkCountEl.textContent = bookmarks.length;
+
+                if (bookmarks.length === 0) {
+                    savedBookmarks.innerHTML = '<div class="bookmarks-empty">No bookmarks yet. Click the bookmark icon on any verse to save it.</div>';
+                    return;
+                }
+
+                const grid = document.createElement("div");
+                grid.classList.add("bookmarks-grid");
+
+                bookmarks.forEach(key => {
+                    const [surah, ayah] = key.split(":");
+                    const card = document.createElement("div");
+                    card.classList.add("bookmark-card");
+                    card.innerHTML = `
+                        <div class="bookmark-info">
+                            <div class="bookmark-surah">${surah}</div>
+                            <div class="bookmark-ayah">Ayah ${ayah}</div>
+                        </div>
+                        <button class="remove-btn" aria-label="Remove bookmark" title="Remove bookmark">&times;</button>
+                    `;
+
+                    // Click bookmark card to navigate to that verse
+                    card.querySelector(".bookmark-info").addEventListener("click", function () {
+                        const entry = quranData.find(e => e.surah_english === surah && e.ayah === parseInt(ayah));
+                        if (entry) {
+                            // Set the surah filter and render
+                            filterSurah.value = surah;
+                            const filtered = getFilteredData();
+                            renderTimeline(filtered);
+
+                            const idx = filtered.findIndex(e => e.surah_english === surah && e.ayah === parseInt(ayah));
+                            if (idx >= 0) {
+                                setTimeout(() => {
+                                    setActiveMarker(idx);
+                                    showEventDetails(filtered[idx]);
+                                }, 100);
+                            }
+                        }
+                    });
+
+                    card.querySelector(".remove-btn").addEventListener("click", function (e) {
+                        e.stopPropagation();
+                        toggleBookmark(surah, ayah);
+                    });
+
+                    grid.appendChild(card);
+                });
+
+                savedBookmarks.innerHTML = '';
+                savedBookmarks.appendChild(grid);
             }
 
-            function removeBookmark(key) {
-                bookmarks = bookmarks.filter(b => b !== key);
-                localStorage.setItem("bookmarks", JSON.stringify(bookmarks));
-                displayBookmarks();
+            // Filter change handlers
+            function applyFilters() {
+                if (currentView === "fullSurah") {
+                    currentView = "timeline";
+                }
+                const filtered = getFilteredData();
+                renderTimeline(filtered);
+                updateActiveFilters();
             }
 
-            // Ensure dropdown and filters always update the view correctly
-            filterYear.addEventListener("change", () => {
-                if (currentView === "fullSurah") {
-                    renderTimeline(quranData);
-                }
-                renderTimeline(getFilteredData());
-            });
-
-            filterSurah.addEventListener("change", () => {
-                if (currentView === "fullSurah") {
-                    renderTimeline(quranData);
-                }
-                renderTimeline(getFilteredData());
-            });
-
-            filterHadithOnly.addEventListener("change", () => {
-                if (currentView === "fullSurah") {
-                    renderTimeline(quranData);
-                }
-                renderTimeline(getFilteredData());
-            });
+            filterYear.addEventListener("change", applyFilters);
+            filterSurah.addEventListener("change", applyFilters);
+            filterHadithOnly.addEventListener("change", applyFilters);
 
             clearFiltersBtn.addEventListener("click", () => {
                 filterYear.value = "all";
                 filterSurah.value = "all";
                 filterHadithOnly.checked = false;
                 searchSurah.value = "";
+                searchResults.classList.remove("active");
                 renderTimeline(quranData);
+                updateActiveFilters();
+            });
+
+            // Timeline scroll buttons
+            scrollLeftBtn.addEventListener("click", () => {
+                timeline.scrollBy({ left: -300, behavior: 'smooth' });
+            });
+
+            scrollRightBtn.addEventListener("click", () => {
+                timeline.scrollBy({ left: 300, behavior: 'smooth' });
+            });
+
+            // Keyboard navigation
+            document.addEventListener("keydown", function (e) {
+                if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA") return;
+
+                const filteredData = getFilteredData();
+                if (filteredData.length === 0) return;
+
+                if (e.key === "ArrowLeft") {
+                    e.preventDefault();
+                    navigateVerse(-1);
+                } else if (e.key === "ArrowRight") {
+                    e.preventDefault();
+                    navigateVerse(1);
+                }
+            });
+
+            // Scroll to top button
+            window.addEventListener("scroll", function () {
+                scrollTopBtn.classList.toggle("visible", window.scrollY > 400);
+            });
+
+            scrollTopBtn.addEventListener("click", function () {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
             });
         });
-
-
     </script>
-
 </body>
 
 </html>
